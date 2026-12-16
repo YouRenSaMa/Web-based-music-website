@@ -1,6 +1,7 @@
 package com.entity;
 
 import com.baomidou.mybatisplus.annotations.TableId;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.baomidou.mybatisplus.annotations.TableName;
 import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotEmpty;
@@ -60,6 +61,8 @@ public class YonghuEntity<T> implements Serializable {
 	/**
 	 * 密码
 	 */
+					
+	@JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
 					
 	private String mima;
 	

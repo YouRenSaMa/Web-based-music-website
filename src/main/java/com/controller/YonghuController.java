@@ -103,20 +103,6 @@ public class YonghuController {
         return R.ok().put("data", user);
     }
     
-    /**
-     * 密码重置
-     */
-    @IgnoreAuth
-	@RequestMapping(value = "/resetPass")
-    public R resetPass(String username, HttpServletRequest request){
-    	YonghuEntity user = yonghuService.selectOne(new EntityWrapper<YonghuEntity>().eq("yonghuming", username));
-    	if(user==null) {
-    		return R.error("账号不存在");
-    	}
-        user.setMima("123456");
-        yonghuService.updateById(user);
-        return R.ok("密码已重置为：123456");
-    }
 
 
     /**

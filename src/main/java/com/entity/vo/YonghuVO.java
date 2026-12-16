@@ -1,6 +1,7 @@
 package com.entity.vo;
 
 import com.entity.YonghuEntity;
+import com.fasterxml.jackson.annotation.JsonProperty;
 
 import com.baomidou.mybatisplus.annotations.TableName;
 import java.util.Date;
@@ -25,6 +26,8 @@ public class YonghuVO  implements Serializable {
 	/**
 	 * 密码
 	 */
+	
+	@JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
 	
 	private String mima;
 		
