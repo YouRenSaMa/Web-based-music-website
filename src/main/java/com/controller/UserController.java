@@ -45,6 +45,10 @@ public class UserController{
 	@Autowired
 	private TokenService tokenService;
 
+	private boolean isAdmin(HttpServletRequest request) {
+		return "users".equals(request.getSession().getAttribute("tableName"));
+	}
+
 	/**
 	 * 登录
 	 */
@@ -62,13 +66,17 @@ public class UserController{
 	/**
 	 * 注册
 	 */
-	@IgnoreAuth
 	@PostMapping(value = "/register")
-	public R register(@RequestBody UserEntity user){
+	public R register(@RequestBody UserEntity user, HttpServletRequest request){
+		if(!isAdmin(request)) {
+			return R.error(403, "只有管理员可以创建后台账号");
+		}
 //    	ValidatorUtils.validateEntity(user);
     	if(userService.selectOne(new EntityWrapper<UserEntity>().eq("username", user.getUsername())) !=null) {
     		return R.error("用户已存在");
     	}
+        user.setId(null);
+        user.setRole("管理员");
         userService.insert(user);
         return R.ok();
     }
@@ -82,26 +90,13 @@ public class UserController{
 		return R.ok("退出成功");
 	}
 	
-	/**
-     * 密码重置
-     */
-    @IgnoreAuth
-	@RequestMapping(value = "/resetPass")
-    public R resetPass(String username, HttpServletRequest request){
-    	UserEntity user = userService.selectOne(new EntityWrapper<UserEntity>().eq("username", username));
-    	if(user==null) {
-    		return R.error("账号不存在");
-    	}
-    	user.setPassword("123456");
-        userService.update(user,null);
-        return R.ok("密码已重置为：123456");
-    }
 	
 	/**
      * 列表
      */
     @RequestMapping("/page")
-    public R page(@RequestParam Map<String, Object> params,UserEntity user){
+    public R page(@RequestParam Map<String, Object> params,UserEntity user, HttpServletRequest request){
+        if(!isAdmin(request)) { return R.error(403, "只有管理员可以访问"); }
         EntityWrapper<UserEntity> ew = new EntityWrapper<UserEntity>();
     	PageUtils page = userService.queryPage(params, MPUtil.sort(MPUtil.between(MPUtil.allLike(ew, user), params), params));
         return R.ok().put("data", page);
@@ -111,7 +106,8 @@ public class UserController{
      * 列表
      */
     @RequestMapping("/list")
-    public R list( UserEntity user){
+    public R list(UserEntity user, HttpServletRequest request){
+        if(!isAdmin(request)) { return R.error(403, "只有管理员可以访问"); }
        	EntityWrapper<UserEntity> ew = new EntityWrapper<UserEntity>();
       	ew.allEq(MPUtil.allEQMapPre( user, "user")); 
         return R.ok().put("data", userService.selectListView(ew));
@@ -121,7 +117,8 @@ public class UserController{
      * 信息
      */
     @RequestMapping("/info/{id}")
-    public R info(@PathVariable("id") String id){
+    public R info(@PathVariable("id") String id, HttpServletRequest request){
+        if(!isAdmin(request)) { return R.error(403, "只有管理员可以访问"); }
         UserEntity user = userService.selectById(id);
         return R.ok().put("data", user);
     }
@@ -140,11 +137,14 @@ public class UserController{
      * 保存
      */
     @PostMapping("/save")
-    public R save(@RequestBody UserEntity user){
+    public R save(@RequestBody UserEntity user, HttpServletRequest request){
+        if(!isAdmin(request)) { return R.error(403, "只有管理员可以创建后台账号"); }
 //    	ValidatorUtils.validateEntity(user);
     	if(userService.selectOne(new EntityWrapper<UserEntity>().eq("username", user.getUsername())) !=null) {
     		return R.error("用户已存在");
     	}
+        user.setId(null);
+        user.setRole("管理员");
         userService.insert(user);
         return R.ok();
     }
@@ -153,12 +153,14 @@ public class UserController{
      * 修改
      */
     @RequestMapping("/update")
-    public R update(@RequestBody UserEntity user){
+    public R update(@RequestBody UserEntity user, HttpServletRequest request){
+        if(!isAdmin(request)) { return R.error(403, "只有管理员可以访问"); }
 //        ValidatorUtils.validateEntity(user);
     	UserEntity u = userService.selectOne(new EntityWrapper<UserEntity>().eq("username", user.getUsername()));
     	if(u!=null && u.getId()!=user.getId() && u.getUsername().equals(user.getUsername())) {
     		return R.error("用户名已存在。");
     	}
+        user.setRole("管理员");
         userService.updateById(user);//全部更新
         return R.ok();
     }
@@ -167,7 +169,8 @@ public class UserController{
      * 删除
      */
     @RequestMapping("/delete")
-    public R delete(@RequestBody Long[] ids){
+    public R delete(@RequestBody Long[] ids, HttpServletRequest request){
+        if(!isAdmin(request)) { return R.error(403, "只有管理员可以访问"); }
         userService.deleteBatchIds(Arrays.asList(ids));
         return R.ok();
     }
